@@ -1,0 +1,47 @@
+// ── Remote Write → Grafana Cloud ──────────────────────────────────────────────
+prometheus.remote_write "grafana_cloud" {
+  endpoint {
+    url = "https://prometheus-prod-66-prod-us-east-3.grafana.net/api/prom/push"
+
+    basic_auth {
+      username = "3247804"
+      password = env("GRAFANA_API_KEY")
+    }
+  }
+}
+
+// ── Scrape backend-1 ──────────────────────────────────────────────────────────
+prometheus.scrape "backend_1" {
+  targets = [
+    { "__address__" = "lastmile-backend-1.onrender.com" },
+  ]
+  scheme          = "https"
+  metrics_path    = "/metrics"
+  scrape_interval = "30s"
+
+  forward_to = [prometheus.remote_write.grafana_cloud.receiver]
+}
+
+// ── Scrape backend-2 ──────────────────────────────────────────────────────────
+prometheus.scrape "backend_2" {
+  targets = [
+    { "__address__" = "lastmile-backend-2.onrender.com" },
+  ]
+  scheme          = "https"
+  metrics_path    = "/metrics"
+  scrape_interval = "30s"
+
+  forward_to = [prometheus.remote_write.grafana_cloud.receiver]
+}
+
+// ── Scrape backend-ws ─────────────────────────────────────────────────────────
+prometheus.scrape "backend_ws" {
+  targets = [
+    { "__address__" = "lastmile-backend-ws.onrender.com" },
+  ]
+  scheme          = "https"
+  metrics_path    = "/metrics"
+  scrape_interval = "30s"
+
+  forward_to = [prometheus.remote_write.grafana_cloud.receiver]
+}
